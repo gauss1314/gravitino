@@ -83,6 +83,7 @@ Gravitino currently supports the following catalogs:
 * [**Hive catalog**](./apache-hive-catalog.md)
 * [**Iceberg catalog**](./lakehouse-iceberg-catalog.md)
 * [**MySQL catalog**](./jdbc-mysql-catalog.md)
+* [**Nebula catalog**](./jdbc-nebula-catalog.md)
 * [**Paimon catalog**](./lakehouse-paimon-catalog.md)
 * [**PostgreSQL catalog**](./jdbc-postgresql-catalog.md)
 * [**OceanBase catalog**](./jdbc-oceanbase-catalog.md)
@@ -135,6 +136,7 @@ Gravitino supports different catalogs to manage the metadata in different source
 * [Kafka catalog](./kafka-catalog.md): a complete guide to using Gravitino to manage Kafka topics metadata.
 * [Model catalog](./model-catalog.md): a complete guide to using Gravitino to manage model metadata.
 * [MySQL catalog](./jdbc-mysql-catalog.md): a complete guide to using Gravitino to manage MySQL data.
+* [Nebula catalog](./jdbc-nebula-catalog.md): a complete guide to using Gravitino to manage Nebula graph metadata.
 * [Paimon catalog](./lakehouse-paimon-catalog.md): a complete guide to using Gravitino to manage Apache Paimon data.
 * [PostgreSQL catalog](./jdbc-postgresql-catalog.md): a complete guide to using Gravitino to manage PostgreSQL data.
 * [OceanBase catalog](./jdbc-oceanbase-catalog.md): a complete guide to using Gravitino to manage OceanBase data.

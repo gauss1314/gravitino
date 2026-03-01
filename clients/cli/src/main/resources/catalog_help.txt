@@ -28,6 +28,9 @@ gcli catalog create  -name mysql --provider mysql --properties jdbc-url=jdbc:mys
 Create a Postgres catalog
 gcli catalog create  -name postgres --provider postgres --properties jdbc-url=jdbc:postgresql://postgresql-host/mydb,jdbc-user=user,jdbc-password=password,jdbc-database=db,jdbc-driver=org.postgresql.Driver
 
+Create a Nebula catalog
+gcli catalog create  -name nebula --provider nebula --properties jdbc-url=jdbc:nebula://nebula-host:9669/default,jdbc-user=root,jdbc-password=nebula,jdbc-database=default,jdbc-driver=com.vesoft.nebula.jdbc.NebulaDriver
+
 Create a Kafka catalog
 gcli catalog create --name kafka --provider kafka --properties bootstrap.servers=127.0.0.1:9092,127.0.0.2:9092
 

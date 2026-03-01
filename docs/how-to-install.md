@@ -38,6 +38,7 @@ The Gravitino binary distribution package contains the following files:
     |   └── hive/                               # Apache Hive catalog dependencies and configurations.
     |   └── jdbc-doris/                         # JDBC doris catalog dependencies and configurations.
     |   └── jdbc-mysql/                         # JDBC MySQL catalog dependencies and configurations.
+    |   └── jdbc-nebula/                        # JDBC Nebula catalog dependencies and configurations.
     |   └── jdbc-postgresql/                    # JDBC PostgreSQL catalog dependencies and configurations.
     |   └── kafka/                              # Apache Kafka PostgreSQL catalog dependencies and configurations.
     |   └── lakehouse-iceberg/                  # Apache Iceberg catalog dependencies and configurations.

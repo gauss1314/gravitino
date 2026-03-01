@@ -23,14 +23,17 @@ import Icons from '@/components/Icons'
 export default function TableActions({ ...props }) {
   const { catalogType, provider, anthEnable, handleEdit, showDeleteConfirm, handleSetOwner } = props
   const [modal, contextHolder] = Modal.useModal()
+  const readOnlyTableProvider = provider === 'jdbc-nebula'
 
   return (
     <div className='flex gap-2'>
       {contextHolder}
-      <a>
-        <Icons.Pencil className='size-4' onClick={() => handleEdit()} />
-      </a>
-      {provider !== 'lakehouse-paimon' && (
+      {!readOnlyTableProvider && (
+        <a>
+          <Icons.Pencil className='size-4' onClick={() => handleEdit()} />
+        </a>
+      )}
+      {!readOnlyTableProvider && provider !== 'lakehouse-paimon' && (
         <a data-refer={`delete-entity-${props.name}`}>
           <Icons.Trash2Icon className='size-4' onClick={() => showDeleteConfirm(modal)} />
         </a>

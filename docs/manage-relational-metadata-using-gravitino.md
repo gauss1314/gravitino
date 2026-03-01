@@ -20,6 +20,7 @@ For more details, please refer to the related doc.
 
 - [**Apache Hive**](./apache-hive-catalog.md)
 - [**MySQL**](./jdbc-mysql-catalog.md)
+- [**Nebula**](./jdbc-nebula-catalog.md)
 - [**PostgreSQL**](./jdbc-postgresql-catalog.md)
 - [**Apache Doris**](./jdbc-doris-catalog.md)
 - [**StarRocks**](./jdbc-starrocks-catalog.md)
@@ -89,7 +90,7 @@ Map<String, String> hiveProperties = ImmutableMap.<String, String>builder()
 
 Catalog catalog = gravitinoClient.createCatalog("catalog",
     Type.RELATIONAL,
-    "hive", // provider, We support hive, jdbc-mysql, jdbc-postgresql, lakehouse-iceberg, lakehouse-paimon etc.
+    "hive", // provider, We support hive, jdbc-mysql, jdbc-nebula, jdbc-postgresql, lakehouse-iceberg, lakehouse-paimon etc.
     "This is a hive catalog",
     hiveProperties); // Please change the properties according to the value of the provider.
 // ...
@@ -120,6 +121,7 @@ Currently, Gravitino supports the following catalog providers:
 | `lakehouse-paimon`  | [Paimon catalog property](./lakehouse-paimon-catalog.md#catalog-properties)             |
 | `lakehouse-hudi`    | [Hudi catalog property](./lakehouse-hudi-catalog.md#catalog-properties)                 |
 | `jdbc-mysql`        | [MySQL catalog property](./jdbc-mysql-catalog.md#catalog-properties)                    |
+| `jdbc-nebula`       | [Nebula catalog property](./jdbc-nebula-catalog.md#catalog-properties)                  |
 | `jdbc-postgresql`   | [PostgreSQL catalog property](./jdbc-postgresql-catalog.md#catalog-properties)          |
 | `jdbc-doris`        | [Doris catalog property](./jdbc-doris-catalog.md#catalog-properties)                    |
 | `jdbc-oceanbase`    | [OceanBase catalog property](./jdbc-oceanbase-catalog.md#catalog-properties)            |
@@ -506,6 +508,7 @@ Currently, Gravitino supports the following schema property:
 | `lakehouse-paimon`  | [Paimon scheme property](./lakehouse-paimon-catalog.md#schema-properties)             |
 | `lakehouse-hudi`    | [Hudi scheme property](./lakehouse-hudi-catalog.md#schema-properties)                 |
 | `jdbc-mysql`        | [MySQL schema property](./jdbc-mysql-catalog.md#schema-properties)                    |
+| `jdbc-nebula`       | [Nebula schema property](./jdbc-nebula-catalog.md#schema-properties)                  |
 | `jdbc-postgresql`   | [PostgreSQL schema property](./jdbc-postgresql-catalog.md#schema-properties)          |
 | `jdbc-doris`        | [Doris schema property](./jdbc-doris-catalog.md#schema-properties)                    |
 | `jdbc-oceanbase`    | [OceanBase schema property](./jdbc-oceanbase-catalog.md#schema-properties)            |
@@ -987,6 +990,7 @@ The following is a table of the column default value that Gravitino supports for
 | `lakehouse-paimon`   | &#10008;                |
 | `lakehouse-hudi`     | &#10008;                |
 | `jdbc-mysql`         | &#10004;                |
+| `jdbc-nebula`        | &#10008;                |
 | `jdbc-postgresql`    | &#10004;                |
 | `jdbc-doris`         | &#10004;                |
 | `jdbc-oceanbase`     | &#10004;                |
@@ -1006,6 +1010,7 @@ The following table shows the column auto-increment that Gravitino supports for 
 | `lakehouse-paimon`  | &#10008;                                                                         |
 | `lakehouse-hudi`    | &#10008;                                                                         |
 | `jdbc-mysql`        | &#10004;([limitations](./jdbc-mysql-catalog.md#table-column-auto-increment))     |
+| `jdbc-nebula`       | &#10008;                                                                         |
 | `jdbc-postgresql`   | &#10004;                                                                         |
 | `jdbc-doris`        | &#10008;                                                                         |
 | `jdbc-oceanbase`    | &#10004;([limitations](./jdbc-oceanbase-catalog.md#table-column-auto-increment)) |
@@ -1024,6 +1029,7 @@ The following is the table property that Gravitino supports:
 | `lakehouse-paimon`  | [Paimon table property](./lakehouse-paimon-catalog.md#table-properties)                                                                                                                                                    | [Paimon type mapping](./lakehouse-paimon-catalog.md#table-column-types)                                                                                     |
 | `lakehouse-hudi`    | [Hudi table property](./lakehouse-hudi-catalog.md#table-properties)                                                                                                                                                        | [Hudi type mapping](./lakehouse-hudi-catalog.md#table-column-types)                                                                                         |
 | `jdbc-mysql`        | [MySQL table property](./jdbc-mysql-catalog.md#table-properties)                                                                                                                                                           | [MySQL type mapping](./jdbc-mysql-catalog.md#table-column-types)                                                                                            |
+| `jdbc-nebula`       | [Nebula table property](./jdbc-nebula-catalog.md#table-properties)                                                                                                                                                         | [Nebula type mapping](./jdbc-nebula-catalog.md#table-column-types)                                                                                          |
 | `jdbc-postgresql`   | [PostgreSQL table property](./jdbc-postgresql-catalog.md#table-properties)                                                                                                                                                 | [PostgreSQL type mapping](./jdbc-postgresql-catalog.md#table-column-types)                                                                                  |
 | `jdbc-doris`        | [Doris table property](./jdbc-doris-catalog.md#table-properties)                                                                                                                                                           | [Doris type mapping](./jdbc-doris-catalog.md#table-column-types)                                                                                            |
 | `jdbc-oceanbase`    | [OceanBase table property](./jdbc-oceanbase-catalog.md#table-properties)                                                                                                                                                   | [OceanBase type mapping](./jdbc-oceanbase-catalog.md#table-column-types)                                                                                    |
@@ -1181,7 +1187,7 @@ There are two ways to remove a table: `dropTable` and `purgeTable`:
 * `dropTable`  removes both the metadata and the directory associated with the table from the file system if the table is not an external table. In case of an external table, only the associated metadata is removed.
 * `purgeTable` completely removes both the metadata and the directory associated with the table and skipping trash, if the table is an external table or the catalogs don't support purge table, `UnsupportedOperationException` is thrown.
 
-Hive catalog and lakehouse-iceberg catalog supports `purgeTable` while jdbc-mysql, jdbc-postgresql and lakehouse-paimon catalog doesn't support.
+Hive catalog and lakehouse-iceberg catalog supports `purgeTable` while jdbc-mysql, jdbc-nebula, jdbc-postgresql and lakehouse-paimon catalog doesn't support.
 
 ### List all tables under a schema
 

@@ -294,6 +294,7 @@ components:
             - lakehouse-paimon
             - lakehouse-hudi
             - jdbc-mysql
+            - jdbc-nebula
             - jdbc-postgresql
             - jdbc-doris
             - fileset
@@ -367,6 +368,7 @@ components:
             - lakehouse-paimon
             - lakehouse-hudi
             - jdbc-mysql
+            - jdbc-nebula
             - jdbc-postgresql
             - jdbc-doris
             - jdbc-oceanbase

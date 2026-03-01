@@ -283,7 +283,9 @@ const CreateSchemaDialog = props => {
               </FormControl>
             </Grid>
 
-            {(!['jdbc-mysql', 'lakehouse-paimon', 'jdbc-oceanbase'].includes(activatedCatalogDetail?.provider) ||
+            {(!['jdbc-mysql', 'lakehouse-paimon', 'jdbc-oceanbase', 'jdbc-nebula'].includes(
+              activatedCatalogDetail?.provider
+            ) ||
               paimonCatalogBackend) && (
               <Grid item xs={12}>
                 <FormControl fullWidth>

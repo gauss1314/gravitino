@@ -162,7 +162,7 @@ Creating a catalog requires these fields:
 1. **Catalog name**(**_required_**): the name of the catalog
 2. **Type**(**_required_**): `relational`/`fileset`/`messaging`/`model`, the default value is `relational`
 3. **Provider**(**_required_**):
-    1. Type `relational` - `hive`/`iceberg`/`mysql`/`postgresql`/`doris`/`paimon`/`hudi`/`oceanbase`
+    1. Type `relational` - `hive`/`iceberg`/`mysql`/`nebula`/`postgresql`/`doris`/`paimon`/`hudi`/`oceanbase`
     2. Type `fileset` has no provider
     3. Type `messaging` - `kafka`
     4. Type `model` has no provider
@@ -256,6 +256,28 @@ Creating a catalog requires these fields:
     |jdbc-user    |The JDBC user name                                   |
     |jdbc-password|The JDBC password                                    |
     |jdbc-database|e.g. `pg_database`                                   |
+
+  </TabItem>
+  <TabItem value='nebula' label='Nebula'>
+    Follow the [JDBC Nebula catalog](./jdbc-nebula-catalog.md) document.
+
+    |Key          |Description                                                           |
+    |-------------|----------------------------------------------------------------------|
+    |jdbc-driver  |e.g. `com.vesoft.nebula.jdbc.NebulaDriver`                            |
+    |jdbc-url     |e.g. `jdbc:nebula://localhost:9669/default`                           |
+    |jdbc-user    |The JDBC user name                                                    |
+    |jdbc-password|The JDBC password                                                     |
+    |jdbc-database|Bootstrap graph space for connection, e.g. `default`                 |
+
+    For schema creation in Nebula, set these schema properties:
+
+    |Key            |Description                                              |
+    |---------------|---------------------------------------------------------|
+    |partition_num  |Number of partitions in `CREATE SPACE`                  |
+    |replica_factor |Replica factor in `CREATE SPACE`                        |
+    |vid_type       |VID type in `CREATE SPACE`, such as `FIXED_STRING(32)` |
+
+    Nebula tables are metadata read-only in this MVP, so the Web UI hides table create/edit/delete actions.
 
   </TabItem>
   <TabItem value='doris' label='Doris'>

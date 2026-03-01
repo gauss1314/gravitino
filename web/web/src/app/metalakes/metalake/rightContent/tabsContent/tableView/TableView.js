@@ -136,7 +136,7 @@ const TableView = () => {
 
       const isHideAction =
         (['lakehouse-hudi', 'kafka'].includes(currentCatalog?.provider) && paramsSize == 3) ||
-        (currentCatalog?.provider === 'lakehouse-hudi' && paramsSize == 4)
+        (['lakehouse-hudi', 'jdbc-nebula'].includes(currentCatalog?.provider) && paramsSize == 4)
       setIsHideEdit(isHideAction)
       setIsHideDrop(isHideAction)
     }

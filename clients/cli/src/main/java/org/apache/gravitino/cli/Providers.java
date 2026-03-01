@@ -47,6 +47,8 @@ public class Providers {
   public static final String HUDI = "hudi";
   /** Represents the OceanBase provider. */
   public static final String OCEANBASE = "oceanbase";
+  /** Represents the Nebula provider. */
+  public static final String NEBULA = "nebula";
   /** Represents the Model provider. */
   public static final String MODEL = "model";
 
@@ -63,6 +65,7 @@ public class Providers {
     VALID_PROVIDERS.add(PAIMON);
     VALID_PROVIDERS.add(HUDI);
     VALID_PROVIDERS.add(OCEANBASE);
+    VALID_PROVIDERS.add(NEBULA);
     VALID_PROVIDERS.add(MODEL);
   }
 
@@ -104,6 +107,8 @@ public class Providers {
         return "lakehouse-hudi";
       case OCEANBASE:
         return "jdbc-oceanbase";
+      case NEBULA:
+        return "jdbc-nebula";
       case MODEL:
         return "model";
       default:
@@ -129,6 +134,7 @@ public class Providers {
       case PAIMON:
       case HUDI:
       case OCEANBASE:
+      case NEBULA:
         return Catalog.Type.RELATIONAL;
       case KAFKA:
         return Catalog.Type.MESSAGING;

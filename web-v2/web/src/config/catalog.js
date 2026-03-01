@@ -29,6 +29,8 @@ export const checkCatalogIcon = ({ type, provider }) => {
           return 'devicon:mysql-wordmark'
         case 'jdbc-postgresql':
           return 'devicon:postgresql-wordmark'
+        case 'jdbc-nebula':
+          return 'mdi:graph-outline'
         case 'jdbc-doris':
           return 'custom-icons-doris'
         case 'lakehouse-paimon':
@@ -479,6 +481,44 @@ export const providerBase = {
       }
     ]
   },
+  'jdbc-nebula': {
+    label: 'Nebula Graph',
+    defaultProps: [
+      {
+        label: 'JDBC Driver',
+        key: 'jdbc-driver',
+        value: 'com.vesoft.nebula.jdbc.NebulaDriver',
+        required: true,
+        description: 'e.g. com.vesoft.nebula.jdbc.NebulaDriver'
+      },
+      {
+        label: 'JDBC URL',
+        key: 'jdbc-url',
+        value: '',
+        required: true,
+        description: 'e.g. jdbc:nebula://localhost:9669/default'
+      },
+      {
+        label: 'JDBC User',
+        key: 'jdbc-user',
+        value: '',
+        required: true
+      },
+      {
+        label: 'JDBC Password',
+        key: 'jdbc-password',
+        value: '',
+        required: true
+      },
+      {
+        label: 'JDBC Database',
+        key: 'jdbc-database',
+        value: '',
+        required: true,
+        description: 'Bootstrap graph space used for initial connection'
+      }
+    ]
+  },
   'jdbc-doris': {
     label: 'Apache Doris',
     defaultProps: [
@@ -766,6 +806,11 @@ export const relationalProviders = [
     label: 'PostgreSQL',
     value: 'jdbc-postgresql',
     description: "The world's most advanced open source relational database"
+  },
+  {
+    label: 'Nebula Graph',
+    value: 'jdbc-nebula',
+    description: 'A distributed graph database'
   },
   {
     label: 'StarRocks',

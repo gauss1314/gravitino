@@ -69,6 +69,8 @@ const MetalakeTree = props => {
             return 'devicon:mysql-wordmark'
           case 'jdbc-postgresql':
             return 'devicon:postgresql-wordmark'
+          case 'jdbc-nebula':
+            return 'mdi:graph-outline'
           case 'jdbc-doris':
             return 'custom-icons-doris'
           case 'jdbc-starrocks':

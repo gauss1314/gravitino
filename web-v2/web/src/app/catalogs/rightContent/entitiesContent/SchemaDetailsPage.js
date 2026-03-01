@@ -549,12 +549,12 @@ export default function SchemaDetailsPage() {
           <Flex justify='flex-end' className='mb-4'>
             <div
               className={cn('flex gap-4', {
-                'w-1/2': catalogData?.provider !== 'lakehouse-hudi',
-                'w-1/3': catalogData?.provider === 'lakehouse-hudi'
+                'w-1/2': !['lakehouse-hudi', 'jdbc-nebula'].includes(catalogData?.provider),
+                'w-1/3': ['lakehouse-hudi', 'jdbc-nebula'].includes(catalogData?.provider)
               })}
             >
               <Search name='searcTableInput' placeholder='Search...' value={search} onChange={onSearchTable} />
-              {catalogData?.provider !== 'lakehouse-hudi' && (
+              {!['lakehouse-hudi', 'jdbc-nebula'].includes(catalogData?.provider) && (
                 <Button
                   data-refer={`create-${entityType}-btn`}
                   type='primary'

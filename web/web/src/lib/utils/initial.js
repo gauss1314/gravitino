@@ -350,6 +350,39 @@ export const providers = [
     ]
   },
   {
+    label: 'Nebula Graph',
+    value: 'jdbc-nebula',
+    defaultProps: [
+      {
+        key: 'jdbc-driver',
+        value: 'com.vesoft.nebula.jdbc.NebulaDriver',
+        required: true,
+        description: 'e.g. com.vesoft.nebula.jdbc.NebulaDriver'
+      },
+      {
+        key: 'jdbc-url',
+        value: '',
+        required: true,
+        description: 'e.g. jdbc:nebula://localhost:9669/default'
+      },
+      {
+        key: 'jdbc-user',
+        value: '',
+        required: true
+      },
+      {
+        key: 'jdbc-password',
+        value: '',
+        required: true
+      },
+      {
+        key: 'jdbc-database',
+        value: '',
+        required: true
+      }
+    ]
+  },
+  {
     label: 'StarRocks',
     value: 'jdbc-starrocks',
     defaultProps: [
@@ -701,6 +734,12 @@ const relationalTablePropInfoMap = {
     allowAdd: false
   },
   'jdbc-postgresql': {
+    reserved: [],
+    immutable: [],
+    allowDelete: false,
+    allowAdd: false
+  },
+  'jdbc-nebula': {
     reserved: [],
     immutable: [],
     allowDelete: false,
