@@ -81,6 +81,7 @@ metrics = "4.2.25"
 prometheus = "0.16.0"
 mysql = "8.0.33"
 postgresql = "42.6.0"
+nebula = "3.7.0"
 immutables-value = "2.11.7"
 selenium = "3.141.59"
 rauschig = "1.2.0"
@@ -273,6 +274,7 @@ prometheus-dropwizard = { group = "io.prometheus", name = "simpleclient_dropwiza
 prometheus-servlet = { group = "io.prometheus", name = "simpleclient_servlet", version.ref = "prometheus" }
 mysql-driver = { group = "mysql", name = "mysql-connector-java", version.ref = "mysql" }
 postgresql-driver = { group = "org.postgresql", name = "postgresql", version.ref = "postgresql" }
+nebula-client = { group = "com.vesoft", name = "client", version.ref = "nebula" }
 minikdc = { group = "org.apache.hadoop", name = "hadoop-minikdc", version.ref = "hadoop-minikdc"}
 immutables-value = { module = "org.immutables:value", version.ref = "immutables-value" }
 commons-cli = { group = "commons-cli", name = "commons-cli", version.ref = "commons-cli" }

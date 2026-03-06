@@ -49,6 +49,8 @@ public class Providers {
   public static final String OCEANBASE = "oceanbase";
   /** Represents the Model provider. */
   public static final String MODEL = "model";
+  /** Represents the Nebula provider. */
+  public static final String NEBULA = "nebula";
 
   private static final HashSet<String> VALID_PROVIDERS = new HashSet<>();
 
@@ -64,6 +66,7 @@ public class Providers {
     VALID_PROVIDERS.add(HUDI);
     VALID_PROVIDERS.add(OCEANBASE);
     VALID_PROVIDERS.add(MODEL);
+    VALID_PROVIDERS.add(NEBULA);
   }
 
   /**
@@ -106,6 +109,8 @@ public class Providers {
         return "jdbc-oceanbase";
       case MODEL:
         return "model";
+      case NEBULA:
+        return "nebula";
       default:
         throw new IllegalArgumentException("Unsupported provider: " + provider);
     }
@@ -129,6 +134,7 @@ public class Providers {
       case PAIMON:
       case HUDI:
       case OCEANBASE:
+      case NEBULA:
         return Catalog.Type.RELATIONAL;
       case KAFKA:
         return Catalog.Type.MESSAGING;

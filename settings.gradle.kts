@@ -45,6 +45,7 @@ include(
 include("catalogs:catalog-fileset")
 include("catalogs:catalog-kafka")
 include("catalogs:catalog-model")
+include("catalogs:catalog-nebula")
 include(
   "clients:client-java",
   "clients:client-java-runtime",

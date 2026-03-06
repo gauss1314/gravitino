@@ -370,6 +370,7 @@ components:
             - jdbc-postgresql
             - jdbc-doris
             - jdbc-oceanbase
+            - nebula
             - kafka
         comment:
           type: string
