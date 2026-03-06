@@ -15,10 +15,9 @@ import com.google.common.base.Splitter;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
-import java.security.PrivilegedActionException;
-import java.security.PrivilegedExceptionAction;
 import java.util.Base64;
 import java.util.List;
+import java.util.concurrent.CompletionException;
 import javax.security.auth.Subject;
 import javax.security.auth.kerberos.KerberosPrincipal;
 import javax.security.auth.kerberos.KeyTab;
@@ -53,39 +52,31 @@ public class KerberosAuthenticator implements Authenticator {
 
   @Override
   public void initialize(Config config) throws RuntimeException {
+    String principal = config.get(KerberosConfig.PRINCIPAL);
+    if (!principal.startsWith("HTTP/")) {
+      throw new IllegalArgumentException("Principal must starts with `HTTP/`");
+    }
+
+    String keytab = config.get(KerberosConfig.KEYTAB);
+    File keytabFile = new File(keytab);
+    if (!keytabFile.exists()) {
+      throw new IllegalArgumentException(String.format("Keytab %s doesn't exist", keytab));
+    }
+
+    if (!keytabFile.canRead()) {
+      throw new IllegalArgumentException(String.format("Keytab %s can't be read", keytab));
+    }
+
+    Principal krbPrincipal = new KerberosPrincipal(principal);
+    LOG.info("Using keytab {}, for principal {}", keytab, krbPrincipal);
+    serverSubject.getPrincipals().add(krbPrincipal);
+    KeyTab keytabInstance = KeyTab.getInstance(keytabFile);
+    serverSubject.getPrivateCredentials().add(keytabInstance);
+
     try {
-      String principal = config.get(KerberosConfig.PRINCIPAL);
-      if (!principal.startsWith("HTTP/")) {
-        throw new IllegalArgumentException("Principal must starts with `HTTP/`");
-      }
-
-      String keytab = config.get(KerberosConfig.KEYTAB);
-      File keytabFile = new File(keytab);
-      if (!keytabFile.exists()) {
-        throw new IllegalArgumentException(String.format("Keytab %s doesn't exist", keytab));
-      }
-
-      if (!keytabFile.canRead()) {
-        throw new IllegalArgumentException(String.format("Keytab %s can't be read", keytab));
-      }
-
-      Principal krbPrincipal = new KerberosPrincipal(principal);
-      LOG.info("Using keytab {}, for principal {}", keytab, krbPrincipal);
-      serverSubject.getPrincipals().add(krbPrincipal);
-      KeyTab keytabInstance = KeyTab.getInstance(keytabFile);
-      serverSubject.getPrivateCredentials().add(keytabInstance);
-
-      gssManager =
-          Subject.doAs(
-              serverSubject,
-              new PrivilegedExceptionAction<GSSManager>() {
-                @Override
-                public GSSManager run() throws Exception {
-                  return GSSManager.getInstance();
-                }
-              });
-    } catch (PrivilegedActionException ex) {
-      throw new RuntimeException(ex);
+      gssManager = Subject.callAs(serverSubject, GSSManager::getInstance);
+    } catch (CompletionException ex) {
+      throw new RuntimeException(ex.getCause());
     }
   }
 
@@ -119,14 +110,7 @@ public class KerberosAuthenticator implements Authenticator {
         throw new IllegalArgumentException("Principal must start with `HTTP/`");
       }
 
-      return Subject.doAs(
-          serverSubject,
-          new PrivilegedExceptionAction<Principal>() {
-            @Override
-            public Principal run() throws Exception {
-              return retrievePrincipalFromToken(serverPrincipal, clientToken);
-            }
-          });
+      return Subject.callAs(serverSubject, () -> retrievePrincipalFromToken(serverPrincipal, clientToken));
     } catch (Exception e) {
       LOG.warn("Fail to validate the token, exception: ", e);
       throw new UnauthorizedException("Fail to validate the token", AuthConstants.NEGOTIATE);

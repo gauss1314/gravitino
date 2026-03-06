@@ -20,6 +20,7 @@ package org.apache.gravitino.integration.test.web.ui.utils;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URL;
 import java.time.Instant;
 import org.apache.commons.io.FileUtils;
@@ -138,7 +139,7 @@ public class ChromeWebDriverProvider implements WebDriverProvider {
       try {
         LOG.info("Download the zip file from {} to {}", url, downLoadTmpDir);
         File chromeDriverZip = new File(downLoadTmpDir, zipFileName);
-        FileUtils.copyURLToFile(new URL(url), chromeDriverZip, 30000, 30000);
+        FileUtils.copyURLToFile(URI.create(url).toURL(), chromeDriverZip, 30000, 30000);
 
         LOG.info(
             "Extract the zip file from "

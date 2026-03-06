@@ -15,13 +15,12 @@
 package org.apache.gravitino.auth;
 
 import java.security.Principal;
-import java.security.PrivilegedActionException;
-import java.security.PrivilegedExceptionAction;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletionException;
 import javax.security.auth.Subject;
 import javax.security.auth.kerberos.KerberosPrincipal;
 import javax.security.auth.login.AppConfigurationEntry;
@@ -92,16 +91,16 @@ public class KerberosUtils {
    */
   public static <T> T doAs(Subject subject, final Callable<T> callable) throws Exception {
     try {
-      return Subject.doAs(
-          subject,
-          new PrivilegedExceptionAction<T>() {
-            @Override
-            public T run() throws Exception {
-              return callable.call();
-            }
-          });
-    } catch (PrivilegedActionException ex) {
-      throw ex.getException();
+      return Subject.callAs(subject, callable);
+    } catch (CompletionException ex) {
+      Throwable cause = ex.getCause();
+      if (cause instanceof Error) {
+        throw (Error) cause;
+      }
+      if (cause instanceof Exception) {
+        throw (Exception) cause;
+      }
+      throw ex;
     }
   }
 

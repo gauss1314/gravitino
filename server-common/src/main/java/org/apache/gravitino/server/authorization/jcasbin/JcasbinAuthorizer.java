@@ -98,7 +98,7 @@ public class JcasbinAuthorizer implements GravitinoAuthorizer {
                 .get(Configs.GRAVITINO_AUTHORIZATION_THREAD_POOL_SIZE),
             runnable -> {
               Thread thread = new Thread(runnable);
-              thread.setName("GravitinoAuthorizer-ThreadPool-" + thread.getId());
+              thread.setName("GravitinoAuthorizer-ThreadPool-" + thread.threadId());
               return thread;
             });
     allowEnforcer = new SyncedEnforcer(getModel("/jcasbin_model.conf"), new GravitinoAdapter());

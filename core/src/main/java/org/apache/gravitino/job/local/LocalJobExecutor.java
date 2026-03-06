@@ -95,7 +95,7 @@ public class LocalJobExecutor implements JobExecutor {
         Executors.newSingleThreadExecutor(
             runnable -> {
               Thread thread = new Thread(runnable);
-              thread.setName("LocalJobPollingExecutor-" + thread.getId());
+              thread.setName("LocalJobPollingExecutor-" + thread.threadId());
               thread.setDaemon(true);
               return thread;
             });
@@ -117,7 +117,7 @@ public class LocalJobExecutor implements JobExecutor {
             new LinkedBlockingQueue<>(),
             runnable -> {
               Thread thread = new Thread(runnable);
-              thread.setName("LocalJobExecutor-" + thread.getId());
+              thread.setName("LocalJobExecutor-" + thread.threadId());
               thread.setDaemon(true);
               return thread;
             });
@@ -139,7 +139,7 @@ public class LocalJobExecutor implements JobExecutor {
         Executors.newSingleThreadScheduledExecutor(
             runnable -> {
               Thread thread = new Thread(runnable);
-              thread.setName("LocalJobStatusCleanup-" + thread.getId());
+              thread.setName("LocalJobStatusCleanup-" + thread.threadId());
               thread.setDaemon(true);
               return thread;
             });

@@ -21,6 +21,7 @@ package org.apache.gravitino.integration.test.util;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.file.Files;
@@ -37,7 +38,7 @@ public class DownloaderUtils {
   public static void downloadFile(String fileUrl, String... destinationDirectories)
       throws IOException {
 
-    URL url = new URL(fileUrl);
+    URL url = URI.create(fileUrl).toURL();
     URLConnection connection = url.openConnection();
     String fileName = getFileName(url.getPath());
     String destinationDirectory = destinationDirectories[0];

@@ -427,7 +427,7 @@ public final class JettyServer {
                     Thread thread = new Thread(runnable);
                     thread.setDaemon(true);
                     thread.setPriority(getThreadsPriority());
-                    thread.setName(getName() + "-" + thread.getId());
+                    thread.setName(getName() + "-" + thread.threadId());
                     thread.setUncaughtExceptionHandler(
                         (t, throwable) -> {
                           LOG.error("{} uncaught exception:", t.getName(), throwable);

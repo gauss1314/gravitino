@@ -53,7 +53,7 @@ jobs:
     strategy:
       matrix:
         architecture: [linux/amd64]
-        java-version: [ 17 ]
+        java-version: [ 21 ]
     uses: ./.github/workflows/flink-integration-test-action.yml
     with:
       architecture: ${{ matrix.architecture }}
@@ -65,7 +65,7 @@ jobs:
     strategy:
       matrix:
         architecture: [linux/amd64]
-        java-version: [ 17 ]
+        java-version: [ 21 ]
     uses: ./.github/workflows/flink-integration-test-action.yml
     with:
       architecture: ${{ matrix.architecture }}

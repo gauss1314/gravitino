@@ -64,7 +64,7 @@ To work in an AWS environment, follow these steps:
    <!--TODO: need Red Hat commands?-->
    You may need to reboot the instance for all changes to take effect.
 
-1. Install the Java Development Kit (JDK). Java 17 is supported.
+1. Install the Java Development Kit (JDK). Java 21 is supported.
 
    ```shell
    sudo apt install openjdk-<version>-jdk-headless
@@ -99,7 +99,7 @@ To work on the GCP platform, follow these steps:
 
    You may need to reboot the instance for all changes to take effect.
 
-1. Install the Java Development Kit (JDK), Java 17 is supported.
+1. Install the Java Development Kit (JDK), Java 21 is supported.
 
    ```shell
    wget -O - https://apt.corretto.aws/corretto.key | sudo gpg --dearmor -o /usr/share/keyrings/corretto-keyring.gpg
@@ -121,7 +121,7 @@ To work on the GCP platform, follow these steps:
 To build and install Gravitino locally on a macOS or a Linux workstation,
 follow these steps:
 
-1. Install the Java Development Kit (JDK). Java 17 is supported.
+1. Install the Java Development Kit (JDK). Java 21 is supported.
    This can be done using [sdkman](https://sdkman.io/), for example:
 
    ```shell
@@ -246,4 +246,3 @@ You may need to revise it based on your environment.
     and pick something you are interested in working on.
 
 <img src="https://analytics.apache.org/matomo.php?idsite=62&rec=1&bots=1&action_name=GettingStarted" alt="" />
-

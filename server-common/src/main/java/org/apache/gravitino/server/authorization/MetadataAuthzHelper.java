@@ -334,7 +334,7 @@ public class MetadataAuthzHelper {
                   runnable -> {
                     Thread thread = new Thread(runnable);
                     thread.setDaemon(true);
-                    thread.setName("MetadataFilterHelper-ThreadPool-" + thread.getId());
+                    thread.setName("MetadataFilterHelper-ThreadPool-" + thread.threadId());
                     return thread;
                   });
         }

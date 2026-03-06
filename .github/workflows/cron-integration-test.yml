@@ -55,7 +55,7 @@ jobs:
     strategy:
       matrix:
         architecture: [linux/amd64]
-        java-version: [ 17 ]
+        java-version: [ 21 ]
         test-mode: [ embedded, deploy ]
     env:
       DOCKER_RUN_NAME: hive-amd64

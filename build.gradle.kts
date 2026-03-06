@@ -41,13 +41,12 @@ plugins {
   alias(libs.plugins.gradle.extensions)
   alias(libs.plugins.node) apply false
 
-  // Spotless version < 6.19.0 (https://github.com/diffplug/spotless/issues/1819) has an issue running against JDK21.
-  if (JavaVersion.current() == JavaVersion.VERSION_17) {
+  if (JavaVersion.current() == JavaVersion.VERSION_21) {
     alias(libs.plugins.spotless)
   } else {
     throw GradleException(
       "The Gravitino Gradle toolchain currently does not support " +
-        "Java version ${JavaVersion.current()}. Please use JDK version 17."
+        "Java version ${JavaVersion.current()}. Please use JDK version 21."
     )
   }
 
@@ -68,6 +67,7 @@ if (scalaVersion !in listOf("2.12", "2.13")) {
 project.extra["extraJvmArgs"] =
   listOf(
     "-XX:+IgnoreUnrecognizedVMOptions",
+    "-Dnet.bytebuddy.experimental=true",
     "--add-opens", "java.base/java.io=ALL-UNNAMED",
     "--add-opens", "java.base/java.lang=ALL-UNNAMED",
     "--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED",
@@ -115,9 +115,7 @@ allprojects {
   plugins.withType<com.diffplug.gradle.spotless.SpotlessPlugin>().configureEach {
     configure<com.diffplug.gradle.spotless.SpotlessExtension> {
       java {
-        // 1.15.0 supports both JDK8 and JDK17.
-        googleJavaFormat("1.15.0")
-        removeUnusedImports()
+        googleJavaFormat("1.17.0")
         trimTrailingWhitespace()
         replaceRegex(
           "Remove wildcard imports",
@@ -369,21 +367,21 @@ subprojects {
 
   java {
     toolchain {
-      // Some JDK vendors like Homebrew installed OpenJDK 17 have problems in building trino-connector:
+      // Some JDK vendors like Homebrew installed OpenJDK 21 have problems in building trino-connector:
       // It will cause tests of Trino-connector hanging forever on macOS, to avoid this issue and
-      // other vendor-related problems, Gravitino will use the specified AMAZON OpenJDK 17 to build
+      // other vendor-related problems, Gravitino will use the specified AMAZON OpenJDK 21 to build
       // Trino-connector on macOS.
       if (project.name == "trino-connector") {
         if (OperatingSystem.current().isMacOsX) {
           vendor.set(JvmVendorSpec.AMAZON)
         }
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(JavaLanguageVersion.of(21))
       } else if (compatibleWithJDK8(project)) {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(JavaLanguageVersion.of(21))
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
       } else {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(JavaLanguageVersion.of(21))
       }
     }
   }
@@ -1212,7 +1210,7 @@ tasks.register("release") {
   }
 
   // Use 'assemble' instead of 'build' to skip tests during release
-  // Tests have JDK version conflicts (some need JDK 8, some need JDK 17)
+  // Tests have JDK version conflicts (some need JDK 8, some need JDK 21)
   // and should be run separately in CI/CD with appropriate JDK configurations
   // Only include subprojects that apply the Java plugin (exclude client-python)
   dependsOn(

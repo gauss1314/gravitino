@@ -70,7 +70,7 @@ public final class RelationalGarbageCollector implements Closeable {
 
   @VisibleForTesting
   public void collectAndClean() {
-    long threadId = Thread.currentThread().getId();
+    long threadId = Thread.currentThread().threadId();
     LOG.debug("Thread {} start to collect garbage...", threadId);
 
     try {

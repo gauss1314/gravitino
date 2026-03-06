@@ -16,7 +16,7 @@
 # specific language governing permissions and limitations
 # under the License.
 #
-FROM eclipse-temurin:17.0.16_8-jdk-jammy
+FROM eclipse-temurin:21.0.8_9-jdk-jammy
 
 LABEL maintainer="dev@gravitino.apache.org"
 

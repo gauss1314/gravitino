@@ -53,7 +53,7 @@ jobs:
       matrix:
         # Integration test for AMD64 architecture
         architecture: [linux/amd64]
-        java-version: [ 17 ]
+        java-version: [ 21 ]
         scala-version: [ 2.12 ]
         test-mode: [ embedded, deploy ]
     uses: ./.github/workflows/spark-integration-test-action.yml
@@ -70,7 +70,7 @@ jobs:
       matrix:
         # Integration test for AMD64 architecture
         architecture: [linux/amd64]
-        java-version: [ 17 ]
+        java-version: [ 21 ]
         scala-version: [ 2.12 ]
         test-mode: [ embedded, deploy ]
     uses: ./.github/workflows/spark-integration-test-action.yml

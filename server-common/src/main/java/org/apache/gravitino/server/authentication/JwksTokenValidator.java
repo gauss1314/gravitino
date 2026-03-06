@@ -29,6 +29,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
+import java.net.URI;
 import java.net.URL;
 import java.security.Principal;
 import java.util.List;
@@ -70,7 +71,7 @@ public class JwksTokenValidator implements OAuthTokenValidator {
 
     // Validate JWKS URI format
     try {
-      new URL(jwksUri);
+      URI.create(jwksUri).toURL();
     } catch (Exception e) {
       LOG.error("Invalid JWKS URI format: {}", jwksUri);
       throw new IllegalArgumentException("Invalid JWKS URI format: " + jwksUri, e);
@@ -141,7 +142,7 @@ public class JwksTokenValidator implements OAuthTokenValidator {
   /** Creates a JWK source from the configured JWKS URI. */
   private JWKSource<SecurityContext> createJwkSource() throws Exception {
     try {
-      return JWKSourceBuilder.create(new URL(jwksUri)).build();
+      return JWKSourceBuilder.create(URI.create(jwksUri).toURL()).build();
     } catch (Exception e) {
       LOG.error("Failed to create JWKS source from URI: {}", jwksUri, e);
       throw new Exception("Failed to create JWKS source: " + e.getMessage(), e);
