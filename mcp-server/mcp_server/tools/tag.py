@@ -15,11 +15,17 @@
 # specific language governing permissions and limitations
 # under the License.
 
+import inspect
+
 from fastmcp import Context, FastMCP
 
 
 def load_tag_tool(mcp: FastMCP):
-    @mcp.tool(tags={"tag"}, enabled=False)
+    disabled_tag_tool_kwargs = {"tags": {"tag"}}
+    if "enabled" in inspect.signature(mcp.tool).parameters:
+        disabled_tag_tool_kwargs["enabled"] = False
+
+    @mcp.tool(**disabled_tag_tool_kwargs)
     async def create_tag(
         ctx: Context, name: str, comment: str, properties: dict
     ) -> str:
@@ -121,7 +127,7 @@ def load_tag_tool(mcp: FastMCP):
         return await client.as_tag_operation().list_of_tags()
 
     # Disable the alter_tag tool by default as it can be destructive.
-    @mcp.tool(tags={"tag"}, enabled=False)
+    @mcp.tool(**disabled_tag_tool_kwargs)
     async def alter_tag(ctx: Context, name: str, updates: list) -> str:
         """
         Alter an existing tag within the specified metalake.
@@ -174,7 +180,7 @@ def load_tag_tool(mcp: FastMCP):
         return await client.as_tag_operation().alter_tag(name, updates)
 
     # Disable the delete_tag tool by default as it can be destructive.
-    @mcp.tool(tags={"tag"}, enabled=False)
+    @mcp.tool(**disabled_tag_tool_kwargs)
     async def delete_tag(ctx: Context, name: str) -> None:
         """
         Delete a tag by its name.

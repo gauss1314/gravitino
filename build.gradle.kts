@@ -46,7 +46,7 @@ plugins {
   } else {
     throw GradleException(
       "The Gravitino Gradle toolchain currently does not support " +
-        "Java version ${JavaVersion.current()}. Please use JDK version 21."
+        "Java version ${JavaVersion.current()}. Please use JDK version 21.",
     )
   }
 
@@ -88,7 +88,7 @@ project.extra["extraJvmArgs"] =
     "--add-opens", "java.base/sun.nio.cs=ALL-UNNAMED",
     "--add-opens", "java.base/sun.security.action=ALL-UNNAMED",
     "--add-opens", "java.base/sun.util.calendar=ALL-UNNAMED",
-    "--add-opens", "java.security.jgss/sun.security.krb5=ALL-UNNAMED"
+    "--add-opens", "java.security.jgss/sun.security.krb5=ALL-UNNAMED",
   )
 
 val pythonVersion: String = project.properties["pythonVersion"] as? String ?: project.extra["pythonVersion"].toString()
@@ -120,32 +120,32 @@ allprojects {
         replaceRegex(
           "Remove wildcard imports",
           "import\\s+[^\\*\\s]+\\*;(\\r\\n|\\r|\\n)",
-          "$1"
+          "$1",
         )
         replaceRegex(
           "Remove static wildcard imports",
           "import\\s+(?:static\\s+)?[^*\\s]+\\*;(\\r\\n|\\r|\\n)",
-          "$1"
+          "$1",
         )
         replaceRegex(
           "Use Guava collect classes instead of any shadowed versions",
           "import\\s+(?:.*\\.com\\.google\\.common\\.collect|org\\.glassfish\\.jersey\\.internal\\.guava)\\.(Sets|Maps|Lists|ImmutableList|ImmutableMap|ImmutableSet|ImmutableBiMap|Iterables|Iterators|Multimap|SetMultimap|ListMultimap|BiMap|Table);",
-          "import com.google.common.collect.${'$'}1;"
+          "import com.google.common.collect.${'$'}1;",
         )
         replaceRegex(
           "Use Guava base classes instead of any shadowed versions",
           "import\\s+(?:.*\\.com\\.google\\.common\\.base|org\\.glassfish\\.jersey\\.internal\\.guava)\\.(Preconditions|Strings|Optional|Predicate|Function|Supplier|Joiner|Splitter|Objects);",
-          "import com.google.common.base.${'$'}1;"
+          "import com.google.common.base.${'$'}1;",
         )
         replaceRegex(
           "Use Guava io classes instead of any shadowed versions",
           "import\\s+.*\\.com\\.google\\.common\\.io\\.(Files|Resources|ByteStreams|CharStreams);",
-          "import com.google.common.io.${'$'}1;"
+          "import com.google.common.io.${'$'}1;",
         )
         replaceRegex(
           "Use Guava util.concurrent classes instead of any shadowed versions",
           "import\\s+.*\\.com\\.google\\.common\\.util\\.concurrent\\.(ListenableFuture|Futures|MoreExecutors);",
-          "import com.google.common.util.concurrent.${'$'}1;"
+          "import com.google.common.util.concurrent.${'$'}1;",
         )
 
         targetExclude("**/build/**", "**/.pnpm/***")
@@ -217,7 +217,7 @@ allprojects {
       } else {
         throw GradleException(
           "Gravitino integration tests are only compatible with the modes " +
-            "[-PtestMode=embedded] or [-PtestMode=deploy]."
+            "[-PtestMode=embedded] or [-PtestMode=deploy].",
         )
       }
       param.useJUnitPlatform()
@@ -266,7 +266,7 @@ fun excludePackagesForSparkConnector(project: Project) {
     if (scalaVersion != "2.12") {
       val excludedPackages = listOf(
         "org/apache/gravitino/spark/connector/paimon/**",
-        "org/apache/gravitino/spark/connector/integration/test/paimon/**"
+        "org/apache/gravitino/spark/connector/integration/test/paimon/**",
       )
 
       sourceSets {
@@ -315,8 +315,8 @@ subprojects {
     val name = project.name.lowercase()
     val path = project.path.lowercase()
 
-    if (path.startsWith(":client") ||
-      path.startsWith(":spark-connector") ||
+    if (path.startsWith(":spark-connector") ||
+      path.startsWith(":client") ||
       path.startsWith(":flink-connector") ||
       path.startsWith(":bundles")
     ) {
@@ -360,7 +360,7 @@ subprojects {
               | target JVM version: $targetJvmVersion
               | source JVM version: $sourceJvmVersion
               |==================================
-        """.trimMargin()
+        """.trimMargin(),
       )
     }
   }
@@ -398,8 +398,8 @@ subprojects {
           "-Xlint:finally",
           "-Xlint:overrides",
           "-Xlint:static",
-          "-Werror"
-        )
+          "-Werror",
+        ),
       )
     }
   }
@@ -445,7 +445,7 @@ subprojects {
       "UnsafeReflectiveConstructionCast",
       "UnusedMethod",
       "VariableNameSameAsType",
-      "WaitNotInLoop"
+      "WaitNotInLoop",
     )
   }
 
@@ -554,7 +554,7 @@ subprojects {
 
   configure<SigningExtension> {
     val taskNames = gradle.getStartParameter().getTaskNames()
-    taskNames.forEach() {
+    taskNames.forEach {
       if (it.contains("publishToMavenLocal")) setRequired(false)
     }
 
@@ -668,7 +668,7 @@ tasks.rat {
     "web/web/src/lib/icons/svg/**/*.svg",
     "web/web/src/lib/utils/axios/**/*",
     "web/web/src/types/axios.d.ts",
-    "web/web/yarn.lock"
+    "web/web/yarn.lock",
   )
 
   // Add .gitignore excludes to the Apache Rat exclusion list.
@@ -709,7 +709,7 @@ tasks {
       ":authorizations:copyLibAndConfig",
       ":iceberg:iceberg-rest-server:copyLibAndConfigs",
       ":lance:lance-rest-server:copyLibAndConfigs",
-      ":web:web:build"
+      ":web:web:build",
     )
 
     group = "gravitino distribution"
@@ -763,7 +763,7 @@ tasks {
           include(
             "${rootProject.name}-iceberg-rest-server.conf.template",
             "${rootProject.name}-env.sh.template",
-            "log4j2.properties.template"
+            "log4j2.properties.template",
           )
           into("${rootProject.name}-iceberg-rest-server/conf")
         }
@@ -808,7 +808,7 @@ tasks {
           include(
             "${rootProject.name}-lance-rest-server.conf.template",
             "${rootProject.name}-env.sh.template",
-            "log4j2.properties.template"
+            "log4j2.properties.template",
           )
           into("${rootProject.name}-lance-rest-server/conf")
         }
@@ -916,7 +916,7 @@ tasks {
     outputs.file(checksumFile)
     doLast {
       checksumFile.get().writeText(
-        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString()
+        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString(),
       )
     }
   }
@@ -932,7 +932,7 @@ tasks {
     outputs.file(checksumFile)
     doLast {
       checksumFile.get().writeText(
-        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString()
+        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString(),
       )
     }
   }
@@ -948,7 +948,7 @@ tasks {
     outputs.file(checksumFile)
     doLast {
       checksumFile.get().writeText(
-        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString()
+        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString(),
       )
     }
   }
@@ -964,7 +964,7 @@ tasks {
     outputs.file(checksumFile)
     doLast {
       checksumFile.get().writeText(
-        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString()
+        serviceOf<ChecksumService>().sha256(archiveFile.get().asFile).toString(),
       )
     }
   }
@@ -975,7 +975,7 @@ tasks {
   }
 
   register("copySubprojectDependencies", Copy::class) {
-    subprojects.forEach() {
+    subprojects.forEach {
       if (!it.name.startsWith("authorization") &&
         !it.name.startsWith("catalog") &&
         !it.name.startsWith("cli") &&
@@ -1007,7 +1007,7 @@ tasks {
   }
 
   register("copySubprojectLib", Copy::class) {
-    subprojects.forEach() {
+    subprojects.forEach {
       if (!it.name.startsWith("authorization") &&
         !it.name.startsWith("catalog") &&
         !it.name.startsWith("cli") &&
@@ -1044,6 +1044,7 @@ tasks {
       ":catalogs:catalog-hbase:copyLibAndConfig",
       ":catalogs:catalog-hive:copyLibAndConfig",
       ":catalogs:catalog-jdbc-doris:copyLibAndConfig",
+      ":catalogs:catalog-jdbc-elasticsearch:copyLibAndConfig",
       ":catalogs:catalog-jdbc-mysql:copyLibAndConfig",
       ":catalogs:catalog-jdbc-oceanbase:copyLibAndConfig",
       ":catalogs:catalog-jdbc-postgresql:copyLibAndConfig",
@@ -1056,7 +1057,7 @@ tasks {
       ":catalogs:catalog-nebula:copyLibAndConfig",
       ":catalogs:hive-metastore2-libs:copyLibs",
       ":catalogs:hive-metastore3-libs:copyLibs",
-      ":catalogs:catalog-lakehouse-generic:copyLibAndConfig"
+      ":catalogs:catalog-lakehouse-generic:copyLibAndConfig",
     )
   }
 
@@ -1141,7 +1142,7 @@ fun printMacDockerTip() {
     println(
       "Tip: Please make sure to use ${redColor}OrbStack$resetColor or execute the " +
         "$redColor`dev/docker/tools/mac-docker-connector.sh`$resetColor script before running" +
-        " the integration test on macOS."
+        " the integration test on macOS.",
     )
   }
 }
@@ -1218,6 +1219,6 @@ tasks.register("release") {
   dependsOn(
     subprojects
       .filter { it.name != "client-python" }
-      .map { it.tasks.named("assemble") }
+      .map { it.tasks.named("assemble") },
   )
 }

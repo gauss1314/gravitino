@@ -296,6 +296,7 @@ components:
             - jdbc-mysql
             - jdbc-postgresql
             - jdbc-doris
+            - jdbc-elasticsearch
             - fileset
             - kafka
             - model
@@ -369,6 +370,7 @@ components:
             - jdbc-mysql
             - jdbc-postgresql
             - jdbc-doris
+            - jdbc-elasticsearch
             - jdbc-oceanbase
             - nebula
             - hbase

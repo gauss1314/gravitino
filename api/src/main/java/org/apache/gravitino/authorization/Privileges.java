@@ -1089,6 +1089,7 @@ public class Privileges {
     protected CreatePolicy(Condition condition, Name name) {
       super(condition, name);
     }
+
     /**
      * @return The instance with allow condition of the privilege.
      */
