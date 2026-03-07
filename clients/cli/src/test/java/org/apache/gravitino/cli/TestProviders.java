@@ -43,6 +43,7 @@ public class TestProviders {
     assertTrue(Providers.isValidProvider(Providers.HUDI), "HUDI should be a valid entity");
     assertTrue(
         Providers.isValidProvider(Providers.OCEANBASE), "OCEANBASE should be a valid entity");
+    assertTrue(Providers.isValidProvider(Providers.GAUSSDB), "GAUSSDB should be a valid entity");
     assertTrue(Providers.isValidProvider(Providers.MODEL), "MODEL should be a valid entity");
   }
 
@@ -82,6 +83,7 @@ public class TestProviders {
     assertNotNull(Providers.internal(Providers.PAIMON), "Internal string should not be null");
     assertNotNull(Providers.internal(Providers.HUDI), "Internal string should not be null");
     assertNotNull(Providers.internal(Providers.OCEANBASE), "Internal string should not be null");
+    assertNotNull(Providers.internal(Providers.GAUSSDB), "Internal string should not be null");
     assertNotNull(Providers.internal(Providers.MODEL), "Internal string should not be null");
   }
 
@@ -105,6 +107,7 @@ public class TestProviders {
     assertNotNull(Providers.catalogType(Providers.PAIMON), "Catalog type should not be null");
     assertNotNull(Providers.catalogType(Providers.HUDI), "Catalog type should not be null");
     assertNotNull(Providers.catalogType(Providers.OCEANBASE), "Catalog type should not be null");
+    assertNotNull(Providers.catalogType(Providers.GAUSSDB), "Catalog type should not be null");
     assertNotNull(Providers.catalogType(Providers.MODEL), "Catalog type should not be null");
   }
 

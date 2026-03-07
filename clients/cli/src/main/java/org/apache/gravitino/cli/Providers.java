@@ -29,28 +29,43 @@ import org.apache.gravitino.Catalog;
 public class Providers {
   /** Represents the Hive provider. */
   public static final String HIVE = "hive";
+
   /** Represents the Hadoop provider. */
   public static final String HADOOP = "hadoop";
+
   /** Represents the Iceberg provider. */
   public static final String ICEBERG = "iceberg";
+
   /** Represents the MySQL provider. */
   public static final String MYSQL = "mysql";
+
   /** Represents the Postgres provider. */
   public static final String POSTGRES = "postgres";
+
   /** Represents the Kafka provider. */
   public static final String KAFKA = "kafka";
+
   /** Represents the Doris provider. */
   public static final String DORIS = "doris";
+
   /** Represents the paimon provider. */
   public static final String PAIMON = "paimon";
+
   /** Represents the Hudi provider. */
   public static final String HUDI = "hudi";
+
   /** Represents the OceanBase provider. */
   public static final String OCEANBASE = "oceanbase";
+
+  /** Represents the GaussDB provider. */
+  public static final String GAUSSDB = "gaussdb";
+
   /** Represents the Model provider. */
   public static final String MODEL = "model";
+
   /** Represents the Nebula provider. */
   public static final String NEBULA = "nebula";
+
   /** Represents the HBase provider. */
   public static final String HBASE = "hbase";
 
@@ -67,6 +82,7 @@ public class Providers {
     VALID_PROVIDERS.add(PAIMON);
     VALID_PROVIDERS.add(HUDI);
     VALID_PROVIDERS.add(OCEANBASE);
+    VALID_PROVIDERS.add(GAUSSDB);
     VALID_PROVIDERS.add(MODEL);
     VALID_PROVIDERS.add(NEBULA);
     VALID_PROVIDERS.add(HBASE);
@@ -110,6 +126,8 @@ public class Providers {
         return "lakehouse-hudi";
       case OCEANBASE:
         return "jdbc-oceanbase";
+      case GAUSSDB:
+        return "jdbc-zenith";
       case MODEL:
         return "model";
       case NEBULA:
@@ -139,6 +157,7 @@ public class Providers {
       case PAIMON:
       case HUDI:
       case OCEANBASE:
+      case GAUSSDB:
       case NEBULA:
       case HBASE:
         return Catalog.Type.RELATIONAL;

@@ -31,7 +31,9 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.reflect.FieldUtils;
@@ -50,12 +52,14 @@ import org.apache.gravitino.exceptions.NoSuchMetalakeException;
 import org.apache.gravitino.lock.LockManager;
 import org.apache.gravitino.meta.AuditInfo;
 import org.apache.gravitino.meta.BaseMetalake;
+import org.apache.gravitino.meta.CatalogEntity;
 import org.apache.gravitino.meta.SchemaEntity;
 import org.apache.gravitino.meta.SchemaVersion;
 import org.apache.gravitino.storage.RandomIdGenerator;
 import org.apache.gravitino.storage.memory.TestMemoryEntityStore;
 import org.apache.gravitino.storage.memory.TestMemoryEntityStore.InMemoryEntityStore;
 import org.apache.gravitino.utils.PrincipalUtils;
+import org.apache.gravitino.utils.TestUtil;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -603,6 +607,41 @@ public class TestCatalogManager {
         .when(catalogWrapper)
         .doWithSchemaOps(any());
     Assertions.assertTrue(catalogManager.dropCatalog(ident, true));
+  }
+
+  @Test
+  public void testZenithPublicSchemaIsNotTreatedAsUserSchema() throws Exception {
+    CatalogEntity catalogEntity =
+        TestUtil.getTestCatalogEntity(
+            RandomIdGenerator.INSTANCE.nextId(),
+            "zenith_catalog",
+            Namespace.of(metalake),
+            "jdbc-zenith",
+            "comment");
+    SchemaEntity publicSchema =
+        TestUtil.getTestSchemaEntity(
+            RandomIdGenerator.INSTANCE.nextId(),
+            "public",
+            Namespace.of(metalake, "zenith_catalog"),
+            "default zenith schema");
+
+    Method method =
+        CatalogManager.class.getDeclaredMethod(
+            "containsUserCreatedSchemas",
+            java.util.List.class,
+            CatalogEntity.class,
+            CatalogManager.CatalogWrapper.class);
+    method.setAccessible(true);
+
+    boolean containsUserCreatedSchemas =
+        (Boolean)
+            method.invoke(
+                catalogManager,
+                Collections.singletonList(publicSchema),
+                catalogEntity,
+                Mockito.mock(CatalogManager.CatalogWrapper.class));
+
+    Assertions.assertFalse(containsUserCreatedSchemas);
   }
 
   @Test

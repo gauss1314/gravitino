@@ -19,6 +19,7 @@
 import io.github.piyushroshan.python.VenvTask
 import java.net.HttpURLConnection
 import java.net.URL
+import org.gradle.internal.os.OperatingSystem
 
 plugins {
   id("io.github.piyushroshan.python-gradle-miniforge-plugin") version "1.0.0"
@@ -26,6 +27,132 @@ plugins {
 
 pythonPlugin {
   pythonVersion.set(project.rootProject.extra["pythonVersion"].toString())
+}
+
+fun miniforgeOs(): String =
+  when {
+    OperatingSystem.current().isMacOsX -> "MacOSX"
+    OperatingSystem.current().isWindows -> "Windows"
+    else -> "Linux"
+  }
+
+fun shellQuote(value: String): String = "'${value.replace("'", "'\"'\"'")}'"
+
+fun findSystemPython(): String {
+  val candidates = listOf("python3", "python")
+  for (candidate in candidates) {
+    try {
+      val process = ProcessBuilder("sh", "-c", "command -v $candidate").redirectErrorStream(true).start()
+      val resolved = process.inputStream.bufferedReader().use { it.readText().trim() }
+      if (process.waitFor() == 0 && resolved.isNotEmpty()) {
+        return resolved
+      }
+    } catch (_: Exception) {
+      // Try the next interpreter candidate.
+    }
+  }
+
+  throw GradleException(
+    "Unable to locate a system Python interpreter. Expected `python3` or `python` on PATH.",
+  )
+}
+
+fun writeExecutableScript(file: File, content: String) {
+  file.parentFile.mkdirs()
+  file.writeText(content)
+  file.setExecutable(true)
+}
+
+fun bootstrapLocalPythonEnvironment() {
+  if (OperatingSystem.current().isWindows) {
+    return
+  }
+
+  val miniforgeDir = project.rootDir.resolve(".gradle/python/${miniforgeOs()}/Miniforge3")
+  val envName = "python-${project.rootProject.extra["pythonVersion"]}"
+  val envDir = miniforgeDir.resolve("envs/$envName")
+  val systemPython = findSystemPython()
+  val condaExec = miniforgeDir.resolve("condabin/conda")
+
+  miniforgeDir.resolve("condabin").mkdirs()
+  miniforgeDir.resolve("bin").mkdirs()
+  miniforgeDir.resolve("envs").mkdirs()
+
+  writeExecutableScript(
+    condaExec,
+    """
+    |#!/bin/sh
+    |set -eu
+    |
+    |command_name="${'$'}{1:-}"
+    |if [ "${'$'}command_name" != "create" ]; then
+    |  echo "Unsupported conda shim command: ${'$'}command_name" >&2
+    |  exit 1
+    |fi
+    |shift
+    |
+    |env_name=""
+    |while [ "${'$'}#" -gt 0 ]; do
+    |  case "${'$'}1" in
+    |    --name)
+    |      env_name="${'$'}2"
+    |      shift 2
+    |      ;;
+    |    python=*)
+    |      shift
+    |      ;;
+    |    *)
+    |      shift
+    |      ;;
+    |  esac
+    |done
+    |
+    |if [ -z "${'$'}env_name" ]; then
+    |  echo "Missing environment name for conda create" >&2
+    |  exit 1
+    |fi
+    |
+    |env_dir=${shellQuote(miniforgeDir.resolve("envs").absolutePath)}/"${'$'}env_name"
+    |if [ ! -d "${'$'}env_dir" ]; then
+    |  ${shellQuote(systemPython)} -m venv "${'$'}env_dir"
+    |fi
+    |""".trimMargin(),
+  )
+
+  writeExecutableScript(
+    miniforgeDir.resolve("bin/activate"),
+    """
+    |#!/bin/sh
+    |
+    |_gravitino_conda_activate() {
+    |  env_name="${'$'}1"
+    |  env_dir=${shellQuote(miniforgeDir.resolve("envs").absolutePath)}/"${'$'}env_name"
+    |  if [ ! -d "${'$'}env_dir" ]; then
+    |    echo "Python environment ${'$'}env_name does not exist at ${'$'}env_dir." >&2
+    |    return 1
+    |  fi
+    |
+    |  export VIRTUAL_ENV="${'$'}env_dir"
+    |  export PATH="${'$'}env_dir/bin:${'$'}PATH"
+    |  return 0
+    |}
+    |
+    |conda() {
+    |  if [ "${'$'}#" -ge 2 ] && [ "${'$'}1" = "activate" ]; then
+    |    _gravitino_conda_activate "${'$'}2"
+    |    return ${'$'}?
+    |  fi
+    |
+    |  ${shellQuote(condaExec.absolutePath)} "${'$'}@"
+    |}
+    |""".trimMargin(),
+  )
+
+  if (!envDir.exists()) {
+    project.exec {
+      commandLine(systemPython, "-m", "venv", envDir.absolutePath)
+    }
+  }
 }
 
 fun deleteCacheDir(targetDir: String) {
@@ -156,6 +283,16 @@ fun generatePypiProjectHomePage() {
 }
 
 tasks {
+  val bootstrapPythonEnv by registering {
+    doLast {
+      bootstrapLocalPythonEnvironment()
+    }
+  }
+
+  named("miniforgeSetup") {
+    dependsOn(bootstrapPythonEnv)
+  }
+
   val pipInstall by registering(VenvTask::class) {
     venvExec = "pip"
     args = listOf("install", "-e", ".[dev]")

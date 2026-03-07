@@ -30,6 +30,7 @@ import org.apache.gravitino.SupportsRelationOperations;
 /** A cache implementation that does not cache anything. */
 public class NoOpsCache extends BaseEntityCache {
   private final SegmentedLock opLock = new SegmentedLock(1);
+
   /**
    * Constructs a new {@link BaseEntityCache} instance.
    *

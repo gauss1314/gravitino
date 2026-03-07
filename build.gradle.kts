@@ -307,7 +307,9 @@ subprojects {
   }
 
   fun compatibleWithJDK8(project: Project): Boolean {
-    val isReleaseRun = gradle.startParameter.taskNames.any { it == "release" || it == "publish" || it == "publishToMavenLocal" }
+    val isReleaseRun = gradle.startParameter.taskNames.any {
+      it == "release" || it == "publish" || it == "publishToMavenLocal"
+    }
     if (!isReleaseRun) {
       return false
     }
@@ -316,7 +318,7 @@ subprojects {
     val path = project.path.lowercase()
 
     if (path.startsWith(":spark-connector") ||
-      path.startsWith(":client") ||
+      path.startsWith(":clients") ||
       path.startsWith(":flink-connector") ||
       path.startsWith(":bundles")
     ) {
@@ -1048,6 +1050,7 @@ tasks {
       ":catalogs:catalog-jdbc-mysql:copyLibAndConfig",
       ":catalogs:catalog-jdbc-oceanbase:copyLibAndConfig",
       ":catalogs:catalog-jdbc-postgresql:copyLibAndConfig",
+      ":catalogs:catalog-jdbc-zenith:copyLibAndConfig",
       ":catalogs:catalog-jdbc-starrocks:copyLibAndConfig",
       ":catalogs:catalog-kafka:copyLibAndConfig",
       ":catalogs:catalog-lakehouse-hudi:copyLibAndConfig",

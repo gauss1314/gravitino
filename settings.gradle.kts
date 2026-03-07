@@ -39,6 +39,7 @@ include(
   "catalogs:catalog-jdbc-doris",
   "catalogs:catalog-jdbc-mysql",
   "catalogs:catalog-jdbc-postgresql",
+  "catalogs:catalog-jdbc-zenith",
   "catalogs:catalog-jdbc-oceanbase",
   "catalogs:catalog-jdbc-starrocks",
 )

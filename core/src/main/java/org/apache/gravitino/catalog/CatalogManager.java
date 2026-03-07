@@ -116,7 +116,9 @@ public class CatalogManager implements CatalogDispatcher, Closeable {
   private static final Logger LOG = LoggerFactory.getLogger(CatalogManager.class);
 
   public void checkCatalogInUse(EntityStore store, NameIdentifier ident)
-      throws NoSuchMetalakeException, NoSuchCatalogException, CatalogNotInUseException,
+      throws NoSuchMetalakeException,
+          NoSuchCatalogException,
+          CatalogNotInUseException,
           MetalakeNotInUseException {
     NameIdentifier metalakeIdent = NameIdentifier.of(ident.namespace().levels());
     checkMetalake(metalakeIdent, store);
@@ -822,7 +824,8 @@ public class CatalogManager implements CatalogDispatcher, Closeable {
       if ("kafka".equals(catalogEntity.getProvider())) {
         return false;
 
-      } else if ("jdbc-postgresql".equals(catalogEntity.getProvider())) {
+      } else if ("jdbc-postgresql".equals(catalogEntity.getProvider())
+          || "jdbc-zenith".equals(catalogEntity.getProvider())) {
         // PostgreSQL catalog includes the "public" schema, see
         // https://github.com/apache/gravitino/issues/2314
         return !schemaEntities.get(0).name().equals("public");
