@@ -115,7 +115,7 @@ tasks {
   }
 
   val copyAuthorizationLibs by registering(Copy::class) {
-    dependsOn("jar", runtimeJars)
+    dependsOn("jar", runtimeJars, testJar)
     from("build/libs") {
       exclude("guava-*.jar")
       exclude("log4j-*.jar")
@@ -145,7 +145,7 @@ tasks.test {
     ":catalogs:catalog-lakehouse-paimon:jar",
     ":catalogs:catalog-lakehouse-paimon:runtimeJars",
     ":catalogs:catalog-fileset:jar",
-    ":catalogs:catalog-fileset:runtimeJars"
+    ":catalogs:catalog-fileset:runtimeJars",
   )
 
   val skipITs = project.hasProperty("skipITs")

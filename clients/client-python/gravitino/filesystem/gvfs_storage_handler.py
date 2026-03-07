@@ -21,6 +21,7 @@ import time
 from abc import ABC, abstractmethod
 from enum import Enum
 from typing import Optional, Tuple, List, Dict, Any
+from urllib.parse import urlparse
 
 from fsspec import AbstractFileSystem
 from fsspec.implementations.arrow import ArrowFSWrapper
@@ -137,7 +138,7 @@ class StorageHandler(ABC):
         normalized_actual_path = self._normalize_actual_path_if_needed(
             infer_storage_options(actual_prefix), actual_path
         )
-        if not actual_path.startswith(actual_prefix):
+        if not normalized_actual_path.startswith(actual_prefix):
             raise GravitinoRuntimeException(
                 f"Path {actual_path} does not start with valid prefix {actual_prefix}."
             )
@@ -202,6 +203,16 @@ class StorageHandler(ABC):
 class LocalStorageHandler(StorageHandler):
     """Local Storage Handler"""
 
+    @staticmethod
+    def _strip_local_protocol(path: str) -> str:
+        if not path.startswith(f"{StorageType.LOCAL.value}:"):
+            return path
+
+        parsed_path = urlparse(path).path
+        if parsed_path:
+            return parsed_path
+        return path[len(f"{StorageType.LOCAL.value}:") :]
+
     def storage_type(self):
         return StorageType.LOCAL
 
@@ -227,7 +238,7 @@ class LocalStorageHandler(StorageHandler):
         self,
         actual_path: str,
     ) -> str:
-        return actual_path[len(f"{self.storage_type().value}:") :]
+        return self._strip_local_protocol(actual_path)
 
     def _get_most_suitable_credential(self, credentials: List[Credential]):
         return None
@@ -237,7 +248,7 @@ class LocalStorageHandler(StorageHandler):
         :param path: The path
         :return: The stripped path
         """
-        return path[len(f"{self.storage_type().value}:") :]
+        return self._strip_local_protocol(path)
 
 
 class HDFSStorageHandler(StorageHandler):

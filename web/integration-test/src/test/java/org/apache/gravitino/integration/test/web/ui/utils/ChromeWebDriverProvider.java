@@ -21,7 +21,6 @@ package org.apache.gravitino.integration.test.web.ui.utils;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
-import java.net.URL;
 import java.time.Instant;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.SystemUtils;

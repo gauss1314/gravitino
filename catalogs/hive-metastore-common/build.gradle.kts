@@ -144,6 +144,6 @@ artifacts {
 tasks.named<JavaCompile>("compileJava") {
   dependsOn(
     ":catalogs:hive-metastore2-libs:copyDepends",
-    ":catalogs:hive-metastore3-libs:copyDepends"
+    ":catalogs:hive-metastore3-libs:copyDepends",
   )
 }

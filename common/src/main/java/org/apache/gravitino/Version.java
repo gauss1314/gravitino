@@ -109,8 +109,10 @@ public class Version {
   public static class VersionInfo {
     /** build version */
     public String version;
+
     /** build time */
     public String compileDate;
+
     /** build commit id */
     public String gitCommit;
   }

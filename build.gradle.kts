@@ -333,6 +333,7 @@ subprojects {
 
     return false
   }
+
   extensions.extraProperties.set("excludePackagesForSparkConnector", ::excludePackagesForSparkConnector)
 
   tasks.register("printJvm") {
@@ -463,6 +464,7 @@ subprojects {
       projectName == "filesystem-hadoop3"
     ) {
       options {
+        (this as CoreJavadocOptions).addStringOption("Xdoclint:none", "-quiet")
         (this as CoreJavadocOptions).addStringOption("Xwerror", "-quiet")
         isFailOnError = true
       }

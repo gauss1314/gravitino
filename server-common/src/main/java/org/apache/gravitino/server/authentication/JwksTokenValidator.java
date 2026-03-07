@@ -30,7 +30,6 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import java.net.URI;
-import java.net.URL;
 import java.security.Principal;
 import java.util.List;
 import org.apache.commons.lang3.StringUtils;

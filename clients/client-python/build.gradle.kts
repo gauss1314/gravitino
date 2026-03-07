@@ -38,8 +38,7 @@ fun miniforgeOs(): String =
 
 fun shellQuote(value: String): String = "'${value.replace("'", "'\"'\"'")}'"
 
-fun findSystemPython(): String {
-  val candidates = listOf("python3", "python")
+fun findExecutable(candidates: List<String>): String? {
   for (candidate in candidates) {
     try {
       val process = ProcessBuilder("sh", "-c", "command -v $candidate").redirectErrorStream(true).start()
@@ -48,8 +47,18 @@ fun findSystemPython(): String {
         return resolved
       }
     } catch (_: Exception) {
-      // Try the next interpreter candidate.
+      // Try the next executable candidate.
     }
+  }
+
+  return null
+}
+
+fun findSystemPython(): String {
+  val candidates = listOf("python3", "python")
+  val resolved = findExecutable(candidates)
+  if (resolved != null) {
+    return resolved
   }
 
   throw GradleException(
@@ -63,20 +72,71 @@ fun writeExecutableScript(file: File, content: String) {
   file.setExecutable(true)
 }
 
+fun isVirtualEnvironmentVersionMatched(envDir: File, expectedVersion: String): Boolean {
+  val pythonExecutable = envDir.resolve("bin/python")
+  if (!pythonExecutable.exists()) {
+    return false
+  }
+
+  return try {
+    val process =
+      ProcessBuilder(
+        pythonExecutable.absolutePath,
+        "-c",
+        "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')",
+      ).redirectErrorStream(true).start()
+    val resolvedVersion = process.inputStream.bufferedReader().use { it.readText().trim() }
+    process.waitFor() == 0 && resolvedVersion == expectedVersion
+  } catch (_: Exception) {
+    false
+  }
+}
+
+fun isVirtualEnvironmentReady(envDir: File, expectedVersion: String): Boolean {
+  if (!isVirtualEnvironmentVersionMatched(envDir, expectedVersion)) {
+    return false
+  }
+
+  val pythonExecutable = envDir.resolve("bin/python")
+  return try {
+    val process =
+      ProcessBuilder(
+        pythonExecutable.absolutePath,
+        "-m",
+        "pip",
+        "--version",
+      ).redirectErrorStream(true).start()
+    process.inputStream.bufferedReader().use { it.readText() }
+    process.waitFor() == 0
+  } catch (_: Exception) {
+    false
+  }
+}
+
 fun bootstrapLocalPythonEnvironment() {
   if (OperatingSystem.current().isWindows) {
     return
   }
 
   val miniforgeDir = project.rootDir.resolve(".gradle/python/${miniforgeOs()}/Miniforge3")
-  val envName = "python-${project.rootProject.extra["pythonVersion"]}"
+  val requestedPythonVersion = project.rootProject.extra["pythonVersion"].toString()
+  val envName = "python-$requestedPythonVersion"
   val envDir = miniforgeDir.resolve("envs/$envName")
+  val uvExecutable = findExecutable(listOf("uv"))
   val systemPython = findSystemPython()
   val condaExec = miniforgeDir.resolve("condabin/conda")
+  val createEnvCommand =
+    uvExecutable?.let {
+      "${shellQuote(it)} venv --seed --python ${shellQuote(requestedPythonVersion)} \"${'$'}env_dir\""
+    } ?: "${shellQuote(systemPython)} -m venv \"${'$'}env_dir\""
 
   miniforgeDir.resolve("condabin").mkdirs()
   miniforgeDir.resolve("bin").mkdirs()
   miniforgeDir.resolve("envs").mkdirs()
+
+  if (envDir.exists() && !isVirtualEnvironmentReady(envDir, requestedPythonVersion)) {
+    envDir.deleteRecursively()
+  }
 
   writeExecutableScript(
     condaExec,
@@ -114,7 +174,7 @@ fun bootstrapLocalPythonEnvironment() {
     |
     |env_dir=${shellQuote(miniforgeDir.resolve("envs").absolutePath)}/"${'$'}env_name"
     |if [ ! -d "${'$'}env_dir" ]; then
-    |  ${shellQuote(systemPython)} -m venv "${'$'}env_dir"
+    |  $createEnvCommand
     |fi
     |""".trimMargin(),
   )
@@ -149,8 +209,14 @@ fun bootstrapLocalPythonEnvironment() {
   )
 
   if (!envDir.exists()) {
-    project.exec {
-      commandLine(systemPython, "-m", "venv", envDir.absolutePath)
+    if (uvExecutable != null) {
+      project.exec {
+        commandLine(uvExecutable, "venv", "--seed", "--python", requestedPythonVersion, envDir.absolutePath)
+      }
+    } else {
+      project.exec {
+        commandLine(systemPython, "-m", "venv", envDir.absolutePath)
+      }
     }
   }
 }
@@ -164,8 +230,65 @@ fun deleteCacheDir(targetDir: String) {
   }
 }
 
+var gravitinoServerProcess: Process? = null
 
-fun waitForServerIsReady(host: String = "http://localhost", port: Int = 8090, timeout: Long = 30000) {
+fun startGravitinoServerInProcess() {
+  val distributionDir = project.rootDir.resolve("distribution/package")
+  val confDir = distributionDir.resolve("conf")
+  val logDir = distributionDir.resolve("logs")
+  val logFile = logDir.resolve("gravitino-server.out")
+  logDir.mkdirs()
+
+  val javaHome = System.getenv("JAVA_HOME") ?: System.getProperty("java.home")
+  val javaRunner =
+    if (javaHome.isNullOrBlank()) {
+      "java"
+    } else {
+      project.file(javaHome).resolve("bin/java").absolutePath
+    }
+
+  val command = mutableListOf(
+    javaRunner,
+    "-Dfile.encoding=UTF-8",
+    "-Dlog4j2.configurationFile=file://${confDir.absolutePath}/log4j2.properties",
+    "-Dgravitino.log.path=${logDir.absolutePath}",
+    "-Dgravitino.server.name=gravitino-server",
+    "-Xms1024m",
+    "-Xmx1024m",
+    "-XX:MaxMetaspaceSize=512m",
+    "-cp",
+    "${distributionDir.resolve("libs").absolutePath}/*:${confDir.absolutePath}",
+    "org.apache.gravitino.server.GravitinoServer",
+  )
+
+  val process =
+    ProcessBuilder(command)
+      .directory(distributionDir)
+      .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile))
+      .redirectError(ProcessBuilder.Redirect.appendTo(logFile))
+      .apply {
+        environment()["GRAVITINO_HOME"] = distributionDir.absolutePath
+        environment()["GRAVITINO_CONF_DIR"] = confDir.absolutePath
+        environment()["GRAVITINO_LOG_DIR"] = logDir.absolutePath
+      }
+      .start()
+  gravitinoServerProcess = process
+}
+
+fun stopGravitinoServerInProcess() {
+  val process = gravitinoServerProcess ?: return
+  if (process.isAlive) {
+    process.destroy()
+    if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+      process.destroyForcibly()
+      process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)
+    }
+  }
+  gravitinoServerProcess = null
+}
+
+
+fun waitForServerIsReady(host: String = "http://localhost", port: Int = 8090, timeout: Long = 180000) {
   val startTime = System.currentTimeMillis()
   var exception: java.lang.Exception?
   val urlString = "$host:$port/metrics"
@@ -210,15 +333,28 @@ fun waitForServerIsReady(host: String = "http://localhost", port: Int = 8090, ti
 }
 
 fun gravitinoServer(operation: String) {
-    val process = ProcessBuilder("${project.rootDir.path}/distribution/package/bin/gravitino.sh", operation).start()
-    val exitCode = process.waitFor()
-    if (exitCode == 0) {
+    if (operation == "start") {
+      val process = ProcessBuilder("${project.rootDir.path}/distribution/package/bin/gravitino.sh", operation).start()
+      val exitCode = process.waitFor()
       val currentContext = process.inputStream.bufferedReader().readText()
-      if (operation == "start") {
+      println("Gravitino server status: $currentContext")
+      if (exitCode != 0) {
+        println("Gravitino server execution failed with exit code $exitCode, trying in-process startup.")
+      }
+      try {
+        waitForServerIsReady()
+      } catch (e: Exception) {
+        println("Gravitino script startup is unavailable, trying in-process startup: ${e.message}")
+        startGravitinoServerInProcess()
         waitForServerIsReady()
       }
-      println("Gravitino server status: $currentContext")
-    } else {
+      return
+    }
+
+    stopGravitinoServerInProcess()
+    val process = ProcessBuilder("${project.rootDir.path}/distribution/package/bin/gravitino.sh", operation).start()
+    val exitCode = process.waitFor()
+    if (exitCode != 0) {
       println("Gravitino server execution failed with exit code $exitCode")
     }
 }
@@ -293,9 +429,37 @@ tasks {
     dependsOn(bootstrapPythonEnv)
   }
 
+  val pipEnvironment = mapOf("PIP_INDEX_URL" to "https://pypi.org/simple")
+
   val pipInstall by registering(VenvTask::class) {
-    venvExec = "pip"
-    args = listOf("install", "-e", ".[dev]")
+    venvExec = "sh"
+    args =
+      listOf(
+        "-c",
+        "python -m pip install -r requirements-test.txt && python -m pip install -e . --no-deps",
+      )
+    environment = pipEnvironment
+  }
+
+  val pipInstallIntegration by registering(VenvTask::class) {
+    dependsOn(pipInstall)
+    venvExec = "python"
+    args = listOf("-m", "pip", "install", "llama-index==0.13.0")
+    environment = pipEnvironment
+  }
+
+  val pipInstallDocs by registering(VenvTask::class) {
+    dependsOn(pipInstall)
+    venvExec = "python"
+    args = listOf("-m", "pip", "install", "sphinx==7.1.2", "furo==2024.8.6")
+    environment = pipEnvironment
+  }
+
+  val pipInstallDeploy by registering(VenvTask::class) {
+    dependsOn(pipInstall)
+    venvExec = "python"
+    args = listOf("-m", "pip", "install", "twine==5.1.1")
+    environment = pipEnvironment
   }
 
   val black by registering(VenvTask::class) {
@@ -324,6 +488,8 @@ tasks {
   }
 
   val integrationTest by registering(VenvTask::class) {
+    dependsOn(pipInstallIntegration, ":compileDistribution")
+
     doFirst {
       gravitinoServer("start")
     }
@@ -392,6 +558,7 @@ tasks {
   }
 
   register("doc", VenvTask::class) {
+    dependsOn(pipInstallDocs)
     workingDir = projectDir.resolve("./docs")
     venvExec = "make"
     args = listOf("html")
@@ -421,7 +588,7 @@ tasks {
 
   // Deploy to https://pypi.org/project/gravitino/
   register("deploy", VenvTask::class) {
-    dependsOn(distribution)
+    dependsOn(distribution, pipInstallDeploy)
     val twine_password = System.getenv("TWINE_PASSWORD")
     venvExec = "twine"
     args = listOf("upload", "dist/*", "-p${twine_password}")

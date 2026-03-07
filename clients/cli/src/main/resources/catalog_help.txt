@@ -28,6 +28,9 @@ gcli catalog create  -name mysql --provider mysql --properties jdbc-url=jdbc:mys
 Create a Postgres catalog
 gcli catalog create  -name postgres --provider postgres --properties jdbc-url=jdbc:postgresql://postgresql-host/mydb,jdbc-user=user,jdbc-password=password,jdbc-database=db,jdbc-driver=org.postgresql.Driver
 
+Create a GaussDB catalog
+gcli catalog create  -name gaussdb --provider gaussdb --properties jdbc-url=jdbc:zenith:@gaussdb-host:8000,jdbc-user=user,jdbc-password=password,jdbc-database=db,jdbc-driver=com.huawei.gauss.jdbc.ZenithDriver
+
 Create a Kafka catalog
 gcli catalog create --name kafka --provider kafka --properties bootstrap.servers=127.0.0.1:9092,127.0.0.2:9092
 

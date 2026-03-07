@@ -110,7 +110,8 @@ public class KerberosAuthenticator implements Authenticator {
         throw new IllegalArgumentException("Principal must start with `HTTP/`");
       }
 
-      return Subject.callAs(serverSubject, () -> retrievePrincipalFromToken(serverPrincipal, clientToken));
+      return Subject.callAs(
+          serverSubject, () -> retrievePrincipalFromToken(serverPrincipal, clientToken));
     } catch (Exception e) {
       LOG.warn("Fail to validate the token, exception: ", e);
       throw new UnauthorizedException("Fail to validate the token", AuthConstants.NEGOTIATE);

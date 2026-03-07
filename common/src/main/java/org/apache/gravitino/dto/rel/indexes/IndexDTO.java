@@ -128,6 +128,7 @@ public class IndexDTO implements Index {
 
     /** The name of the index. */
     protected String name;
+
     /** The names of the fields. */
     protected String[][] fieldNames;
 

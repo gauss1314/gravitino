@@ -15,7 +15,6 @@
 # specific language governing permissions and limitations
 # under the License.
 
-from functools import singledispatchmethod
 from typing import Optional, cast, overload
 
 from gravitino.api.audit import Audit
@@ -116,14 +115,24 @@ class DTOConverters:
             return Expression.EMPTY_EXPRESSION
         return [DTOConverters.from_function_arg(arg) for arg in args]
 
-    @singledispatchmethod
-    @staticmethod
-    def from_dto(dto) -> object:
+    @classmethod
+    def from_dto(cls, dto) -> object:
+        if isinstance(dto, DistributionDTO):
+            return cls._from_distribution_dto(dto)
+        if isinstance(dto, IndexDTO):
+            return cls._from_index_dto(dto)
+        if isinstance(dto, SortOrderDTO):
+            return cls._from_sort_order_dto(dto)
+        if isinstance(dto, ColumnDTO):
+            return cls._from_column_dto(dto)
+        if isinstance(dto, Partitioning):
+            return cls._from_partitioning_dto(dto)
+        if isinstance(dto, TableDTO):
+            return cls._from_table_dto(dto)
         raise IllegalArgumentException(f"Unsupported DTO type: {type(dto)}")
 
-    @from_dto.register
     @staticmethod
-    def _(dto: DistributionDTO) -> Distribution:
+    def _from_distribution_dto(dto: DistributionDTO) -> Distribution:
         """Converts a DistributionDTO to a Distribution.
 
         Args:
@@ -141,9 +150,8 @@ class DTOConverters:
             *DTOConverters.from_function_args(dto.args()),
         )
 
-    @from_dto.register
     @staticmethod
-    def _(dto: IndexDTO) -> Index:
+    def _from_index_dto(dto: IndexDTO) -> Index:
         """Converts an IndexDTO to an Index.
 
         Args:
@@ -154,9 +162,8 @@ class DTOConverters:
         """
         return Indexes.of(dto.type(), dto.name(), dto.field_names())
 
-    @from_dto.register
     @staticmethod
-    def _(dto: SortOrderDTO) -> SortOrder:
+    def _from_sort_order_dto(dto: SortOrderDTO) -> SortOrder:
         """Converts a SortOrderDTO to a SortOrder.
 
         Args:
@@ -171,9 +178,8 @@ class DTOConverters:
             dto.null_ordering(),
         )
 
-    @from_dto.register
     @staticmethod
-    def _(dto: ColumnDTO) -> Column:
+    def _from_column_dto(dto: ColumnDTO) -> Column:
         """Converts a ColumnDTO to a Column.
 
         Args:
@@ -193,9 +199,11 @@ class DTOConverters:
             DTOConverters.from_function_arg(dto.default_value()),
         )
 
-    @from_dto.register
+    # pylint: disable=too-many-return-statements
     @staticmethod
-    def _(dto: Partitioning) -> Transform:  # pylint: disable=too-many-return-statements
+    def _from_partitioning_dto(
+        dto: Partitioning,
+    ) -> Transform:
         """Converts a partitioning DTO to a Transform.
 
         Args:
@@ -253,9 +261,8 @@ class DTOConverters:
             )
         raise IllegalArgumentException(f"Unsupported partitioning: {strategy}")
 
-    @from_dto.register
     @staticmethod
-    def _(dto: TableDTO) -> Table:
+    def _from_table_dto(dto: TableDTO) -> Table:
         """Converts a TableDTO to a Table.
 
         Args:
@@ -412,14 +419,14 @@ class DTOConverters:
             f"Unsupported expression type: {expression.__class__.__name__}"
         )
 
-    @singledispatchmethod
-    @staticmethod
-    def to_dto(obj) -> object:
+    @classmethod
+    def to_dto(cls, obj) -> object:
+        if isinstance(obj, Partition):
+            return cls._partition_to_dto(obj)
         raise IllegalArgumentException(f"Unsupported type: {type(obj)}")
 
-    @to_dto.register
     @staticmethod
-    def _(obj: Partition) -> PartitionDTO:
+    def _partition_to_dto(obj: Partition) -> PartitionDTO:
         if isinstance(obj, RangePartition):
             range_partition = cast(RangePartition, obj)
             return RangePartitionDTO(

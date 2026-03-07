@@ -80,7 +80,7 @@ tasks.test {
   doFirst {
     systemProperty(
       "shadowJarPath",
-      shadowJarTask.get().archiveFile.get().asFile.absolutePath
+      shadowJarTask.get().archiveFile.get().asFile.absolutePath,
     )
   }
 }
