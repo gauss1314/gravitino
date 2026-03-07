@@ -51,6 +51,8 @@ public class Providers {
   public static final String MODEL = "model";
   /** Represents the Nebula provider. */
   public static final String NEBULA = "nebula";
+  /** Represents the HBase provider. */
+  public static final String HBASE = "hbase";
 
   private static final HashSet<String> VALID_PROVIDERS = new HashSet<>();
 
@@ -67,6 +69,7 @@ public class Providers {
     VALID_PROVIDERS.add(OCEANBASE);
     VALID_PROVIDERS.add(MODEL);
     VALID_PROVIDERS.add(NEBULA);
+    VALID_PROVIDERS.add(HBASE);
   }
 
   /**
@@ -111,6 +114,8 @@ public class Providers {
         return "model";
       case NEBULA:
         return "nebula";
+      case HBASE:
+        return "hbase";
       default:
         throw new IllegalArgumentException("Unsupported provider: " + provider);
     }
@@ -135,6 +140,7 @@ public class Providers {
       case HUDI:
       case OCEANBASE:
       case NEBULA:
+      case HBASE:
         return Catalog.Type.RELATIONAL;
       case KAFKA:
         return Catalog.Type.MESSAGING;

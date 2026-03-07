@@ -44,6 +44,7 @@ include(
 )
 include("catalogs:catalog-fileset")
 include("catalogs:catalog-kafka")
+include("catalogs:catalog-hbase")
 include("catalogs:catalog-model")
 include("catalogs:catalog-nebula")
 include(
